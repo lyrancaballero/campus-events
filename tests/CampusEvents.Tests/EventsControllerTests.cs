@@ -28,9 +28,16 @@ public class EventsControllerTests
 	{
 		return new Event
 		{
-			Title = title, Description = "CEMS relational regression example",
-			Location = location, StartDateTime = start, EndDateTime = start.AddHours(2), Capacity = 50,
-			Status = status, CreatedAt = start.AddDays(-7), CategoryId = categoryId, OrganizerId = organizerId
+			Title = title,
+			Description = "CEMS relational regression example",
+			Location = location,
+			StartDateTime = start,
+			EndDateTime = start.AddHours(2),
+			Capacity = 50,
+			Status = status,
+			CreatedAt = start.AddDays(-7),
+			CategoryId = categoryId,
+			OrganizerId = organizerId
 		};
 	}
 
@@ -40,7 +47,7 @@ public class EventsControllerTests
 		var httpContext = new DefaultHttpContext();
 		httpContext.Request.QueryString = new QueryString(queryString);
 
-		var controller = new EventsController(NullLogger<EventsController>.Instance, context, clock)
+		var controller = new EventsController(NullLogger<EventsController>.Instance, context, clock, null!)
 		{
 			ControllerContext = new ControllerContext
 			{
@@ -81,7 +88,8 @@ public class EventsControllerTests
 			var category = new Category { Name = "Academic" };
 			var organizer = new ApplicationUser
 			{
-				Id = "catalog-test-organizer", DisplayName = "Campus Events Office"
+				Id = "catalog-test-organizer",
+				DisplayName = "Campus Events Office"
 			};
 			arrange.Categories.Add(category);
 			arrange.Users.Add(organizer);
@@ -123,7 +131,8 @@ public class EventsControllerTests
 			var category = new Category { Name = "Social" };
 			var organizer = new ApplicationUser
 			{
-				Id = "details-test-organizer", DisplayName = "Student Activities"
+				Id = "details-test-organizer",
+				DisplayName = "Student Activities"
 			};
 			arrange.Categories.Add(category);
 			arrange.Users.Add(organizer);
@@ -158,7 +167,8 @@ public class EventsControllerTests
 			var social = new Category { Name = "Social" };
 			var organizer = new ApplicationUser
 			{
-				Id = "filter-test-organizer", DisplayName = "Student Learning Office"
+				Id = "filter-test-organizer",
+				DisplayName = "Student Learning Office"
 			};
 			arrange.Categories.AddRange(academic, social);
 			arrange.Users.Add(organizer);
@@ -206,7 +216,8 @@ public class EventsControllerTests
 			var category = new Category { Name = "Academic" };
 			var organizer = new ApplicationUser
 			{
-				Id = "paging-test-organizer", DisplayName = "Campus Programs"
+				Id = "paging-test-organizer",
+				DisplayName = "Campus Programs"
 			};
 			arrange.Categories.Add(category);
 			arrange.Users.Add(organizer);
@@ -214,7 +225,7 @@ public class EventsControllerTests
 
 			for (var number = 1; number <= 55; number++)
 			{
-				arrange.Events.Add(MakeEvent( $"Campus Workshop {number:00}", EventStatus.Published,
+				arrange.Events.Add(MakeEvent($"Campus Workshop {number:00}", EventStatus.Published,
 					now.AddDays(1 + (number - 1) / 2), category.Id, organizer.Id));
 			}
 			await arrange.SaveChangesAsync();
@@ -315,7 +326,8 @@ public class EventsControllerTests
 			var academic = new Category { Name = "Academic" };
 			var organizer = new ApplicationUser
 			{
-				Id = "zero-results-organizer", DisplayName = "CEMS Test Organizer"
+				Id = "zero-results-organizer",
+				DisplayName = "CEMS Test Organizer"
 			};
 			arrange.Categories.Add(academic);
 			arrange.Users.Add(organizer);
