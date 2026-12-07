@@ -1,5 +1,7 @@
 # Project 1 Traceability
 
+> Current status: see the December 7 reconciliation at the end. The original matrix and December 5 evidence below are a historical baseline, not current status.
+
 ## Evidence baseline
 Preserve all existing per-lesson evidence files. Lesson 07: 71 passed; supplemental checks deferred. Lesson 08: 86 passed, 0 failed/skipped (359 seconds), commit 142e3b3, category migration applied and admin pages observed. Lesson 09: build succeeded 10.2 seconds; dependency audit both projects including transitive dependencies clean as of 2026-12-05. Cumulative Debug and Release tests passed (88 each); local Release published. Matrix below retains the professor's working template; see the appended evidence for the new execution. Source paths adapted to CampusEvents.
 
@@ -53,3 +55,41 @@ OPS-SUPPLY: local advisory audit passed; local artifact digest recorded; CI pend
 - New tests verify Login and Register rate limit, HTTP 429, Retry-After, independent address partitions and no blocked account insertion. Same-partition timed replenishment remains pending.
 - CI workflow installed; run, CI package digest and intentional failure gate remain pending. CI package may have a different digest from the local package.
 - Extended concurrency, diagnostic negative-disclosure, manual/browser/performance checks, application time policy, host/recovery approvals and live deployment remain pending. No production promotion approved.
+
+## Lesson 10 reconciliation — 2026-12-07
+- Live URL: https://cems-lyran-hxb2cehhb4adbkdc.belgiumcentral-01.azurewebsites.net
+- Source revision: `17c49f2e07167d4ccff2ef01f62789399c3d688b` (PR #2 merge into main); [successful CI/CD run](https://github.com/lyrancaballero/campus-events/actions/runs/47915151918).
+- Windows 2025 CI runner, .NET 10, SQL Server LocalDB disposable databases; TRX counters: 88 total, 88 executed, 88 passed, 0 failed. Deployment ran after CI and SHA-256 verification.
+- CI Release ZIP SHA-256: `503FCA627D2784CC63549DB8E9FDFDCCDD611D50149F25A967A84FD06B23B2A7`; independently matched by the student's local Get-FileHash check. Both downloaded artifacts archived outside Git under `CEMS-Release/Lesson10-Evidence`.
+- Manual ZIP deployment succeeded 2026-12-07 03:53 UTC (December 6 in Puerto Rico); manual package digest is recorded in Lesson 09 evidence. Automated deployment succeeded December 7 after correcting OIDC subject mismatch. Manual artifact-to-exact-commit provenance was not established; CI artifact provenance is recorded above.
+
+All four migrations applied and verified in `__EFMigrationsHistory`, EF Core 10.0.13:
+- `20260928140006_InitialCemsCatalog`
+- `20261204051437_AddIdentityAuthentication`
+- `20261204235354_AddParticipantRegistrations`
+- `20261205133608_EnforceCategoryNameUniqueness`
+
+Reviewed idempotent SQL SHA-256: `040DE6A5AF46DE142748579B278521CF96201921AF58EAD3B4E9B01D788B7984`. Initial target preflight showed zero user tables. Local EF CLI used temporary protected administrator connection; runtime uses contained `cems_runtime` with `db_datareader` and `db_datawriter` membership verified, no `db_owner` membership listed. Explicit effective DDL denial test not executed. Migration approval and backup decision documentation remain incomplete.
+
+| Scenario | Observed evidence / status |
+| --- | --- |
+| UC-001 public catalog | HTTPS catalog screenshot and published events observed; Academic filtering and draft/cancelled exclusion student-confirmed. Live 10/25/50 paging and full search/Details matrix pending. PARTIAL |
+| UC-002 accounts | Production participant creation, authenticated Participant Area and Administrator denial screenshots; subsequent login confirmed by student. PARTIAL (full negative matrix pending) |
+| UC-003/004 registration/cancellation | Student confirmed successful Robotics registration, My Registrations, refresh, second registration, own cancellation and preserved first registration. PARTIAL (third-user refusal and exact-start live checks pending) |
+| UC-005 organizer lifecycle | Organizer management screenshot shows three published and one draft event; full lifecycle/foreign mutation matrix pending. PARTIAL |
+| UC-006 roster | Owner roster student-confirmed; live foreign-owner denial and Organizer+Administrator exception not executed. PARTIAL |
+| UC-007/008 administration | Administrator dashboard observed; role grant, category CRUD, referenced category delete refusal and cross-owner cancellation student-confirmed. Owner retention and dual-role access not independently checked. PARTIAL |
+| AC-008 / NFR-REL-001 | Student confirmed existing events and Robotics registration survived ordinary automated redeployment, with capacity 2, registered 1, remaining 1. VERIFIED (student-reported browser check) |
+| AC-010 | 88/88 executed and passed on deployed CI revision, zero failures; critical relational/HTTP tests include capacity and authorization. VERIFIED |
+| AC-012 | Manual and hybrid deployment succeeded; live HTTPS smoke test passed and principal workflows demonstrated. PARTIAL: extended required live access-boundary checks and instructor environment acceptance evidence outstanding. |
+| AC-009 / AC-011 / AC-013 | Generic hosted error and authorization feedback observed; combined NFR checks and independent fresh-clone setup review remain pending. PARTIAL |
+
+### Operational controls — current
+OPS-PRIV: PARTIAL (separate runtime, migration, CEMS Administrator and OIDC identities; effective permission denial pending). OPS-SUPPLY: PARTIAL (CI, artifact and checksum verified; intentional failure gate and current advisory rerun pending). OPS-SECRETS, OPS-HTTP-LOG, OPS-DATA, OPS-RECOVERY, OPS-ACCOUNT: PARTIAL or NOT VERIFIED as applicable; see readiness below.
+
+- Time policy: `WEBSITE_TIME_ZONE` was absent at final inspection; application uses host-local wall clock. Puerto Rico time is proposed, not approved or verified. Do not reinterpret existing event timestamps or change host zone without an approved plan and exact-start tests.
+- Data Protection key persistence, encryption/custody, cookie survival across restart, trusted proxy configuration, log sink/access/retention and negative disclosure tests remain unverified. Data persistence is not proof of session/key persistence.
+- Rotate any temporary credentials disclosed in conversation or used for demonstration; verify actual rotation and account recovery separately. No credential values belong in Git, evidence or video.
+- Recovery rehearsal, RPO/RTO, named escalation contacts, privacy/retention policy and migration/change approval records remain incomplete. No isolated restore performed.
+- Live foreign-owner roster denial, dual-role exception, third-participant full rejection, extended concurrency, intentional failed CI assertion, isolated failed migration gate, browser/accessibility/performance and comprehensive secret-history checks remain unexecuted or unverified. Node 20 action deprecation warning is nonblocking maintenance work.
+- Post-firewall-cleanup catalog check not separately evidenced; recheck live URL and current outbound addresses. Free F1/serverless cold starts and quota exhaustion can affect availability; do not enable billed tiers without approval.
